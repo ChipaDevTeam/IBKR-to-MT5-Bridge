@@ -1,0 +1,32 @@
+name: Field test report
+description: Share results of running the paper-trading checklist against real IBKR / MT5
+labels: [testing]
+body:
+  - type: markdown
+    attributes:
+      value: See docs/testing.md. Paper/demo accounts only please. Never post account numbers.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Bridge, TWS or Gateway, MT5 build, OS
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: MT5 account type
+      options: [netting, hedging]
+  - type: textarea
+    id: passed
+    attributes:
+      label: Checklist items that passed
+  - type: textarea
+    id: failed
+    attributes:
+      label: Checklist items that failed or behaved unexpectedly
+      description: Include logs and what you saw in TWS / the MT5 Experts tab.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Other notes (compile warnings in MetaEditor, size minimums hit, etc.)

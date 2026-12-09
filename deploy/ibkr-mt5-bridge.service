@@ -1,0 +1,43 @@
+[Unit]
+Description=IBKR-to-MT5 Bridge
+Documentation=https://github.com/ChipaDevTeam/IBKR-to-MT5-Bridge
+# TWS/IB Gateway usually runs as a user session service; the bridge reconnects by itself,
+# so no hard dependency is declared on it.
+After=network.target
+
+[Service]
+Type=simple
+User=ibkr-bridge
+Group=ibkr-bridge
+ExecStart=/opt/ibkr-mt5-bridge/venv/bin/ibkr-mt5-bridge run -c /etc/ibkr-mt5-bridge/config.toml
+# Secrets (IBKR_BRIDGE_AUTH_TOKEN=...) live here, mode 600, owned by root.
+EnvironmentFile=-/etc/ibkr-mt5-bridge/env
+Restart=on-failure
+RestartSec=5
+# Give open client sockets time to close, then stop.
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+# State (idempotency DB, kill-switch file) lives here and is the only writable path.
+StateDirectory=ibkr-mt5-bridge
+StateDirectoryMode=0750
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

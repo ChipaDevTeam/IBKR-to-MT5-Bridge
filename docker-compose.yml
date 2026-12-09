@@ -1,0 +1,24 @@
+# docker compose up -d
+# Requires AUTH_TOKEN in your shell or a .env file (>= 16 chars):  openssl rand -hex 24
+services:
+  bridge:
+    build: .
+    image: ibkr-mt5-bridge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9000:9000"        # loopback only; never publish this to the internet
+    environment:
+      IBKR_BRIDGE_AUTH_TOKEN: ${AUTH_TOKEN:?set AUTH_TOKEN to a random string of 16+ chars}
+      IBKR_BRIDGE_MODE: ${BRIDGE_MODE:-sim}      # switch to "ibkr" deliberately
+      IBKR_BRIDGE_DRY_RUN: ${BRIDGE_DRY_RUN:-true}
+      IBKR_HOST: host.docker.internal            # TWS/Gateway on the Docker host
+      IBKR_PORT: ${IBKR_PORT:-7497}              # 7497 = TWS paper
+      IBKR_CLIENT_ID: ${IBKR_CLIENT_ID:-11}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config.toml:/etc/ibkr-mt5-bridge/config.toml:ro
+      - bridge-data:/data
+
+volumes:
+  bridge-data:

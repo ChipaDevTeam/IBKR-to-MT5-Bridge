@@ -1,0 +1,70 @@
+# IBKR-to-MT5 Bridge configuration. Copy to config.toml and edit.
+# Every key is optional; the values below are the defaults unless noted.
+# Full reference: docs/configuration.md
+
+# "sim"  = built-in simulated broker (safe: nothing reaches IBKR). Start here.
+# "ibkr" = connect to TWS / IB Gateway.
+mode = "sim"
+
+# In "ibkr" mode: connect and read positions, but never send orders.
+dry_run = false
+
+# Where order ids are remembered so retries never double-trade.
+# ":memory:" forgets on restart; use a file path in production.
+state_db = ":memory:"
+
+log_level = "INFO"   # DEBUG, INFO, WARNING, ERROR
+log_json = false     # one JSON object per log line
+
+[server]
+host = "127.0.0.1"   # keep loopback unless you know what you are doing
+port = 9000
+auth_token = ""      # REQUIRED (>= 16 chars) if host is not loopback
+max_clients = 4
+idle_timeout_s = 0   # 0 = never time out idle clients
+allow_remote = false # must be true to bind a non-loopback address
+
+[ib]
+host = "127.0.0.1"
+port = 7497          # TWS paper 7497 | TWS live 7496 | Gateway paper 4002 | Gateway live 4001
+client_id = 11       # must be unique per API client of this TWS/Gateway
+account = ""         # set when the login has several accounts (e.g. "DU1234567")
+readonly = false
+connect_timeout_s = 10
+reconnect_initial_s = 2
+reconnect_max_s = 60
+
+[risk]
+max_order_units = 0              # per-order cap in broker units; 0 = off
+max_position_units = 0           # net position cap per symbol; 0 = off
+max_orders_per_minute = 30       # 0 = off
+allowed_symbols = []             # e.g. ["AAPL", "EURUSD"]; empty = all mapped symbols
+kill_switch_file = ""            # if this file exists, new orders are blocked
+kill_switch_blocks_closes = false
+[risk.per_symbol_max_position_units]
+# AAPL = 500
+
+[symbols]
+strip_suffixes = []              # e.g. [".US", ".m", "-ECN"] added by your MT5 broker
+default_stock = false            # treat unknown symbols as US stocks on SMART
+default_currency = "USD"
+
+# One table per MT5 symbol. Keys: ib_symbol, sec_type (STK|CASH|FUT|CFD), exchange, currency,
+# primary_exchange, expiry (FUT), multiplier (FUT), lot_size, min_units, unit_step.
+[symbols.map.AAPL]
+sec_type = "STK"
+
+[symbols.map.MSFT]
+sec_type = "STK"
+
+[symbols.map.EURUSD]
+sec_type = "CASH"
+ib_symbol = "EUR"       # for CASH, ib_symbol is the BASE currency
+currency = "USD"        # and currency is the QUOTE currency
+lot_size = 100000       # 1 MT5 lot = 100,000 EUR
+
+[symbols.map.ES]
+sec_type = "FUT"
+exchange = "CME"
+expiry = "202612"       # contract month; roll manually (see docs/symbol-mapping.md)
+multiplier = "50"

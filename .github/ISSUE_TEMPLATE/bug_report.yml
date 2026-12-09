@@ -1,0 +1,51 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not paste tokens, account numbers or passwords.**
+        Security problems: use the private advisory link in SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Ideally reproducible with `mode = "sim"`; say if it only happens with real IBKR/MT5.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Bridge version
+      description: Output of `ibkr-mt5-bridge --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [sim, ibkr (dry_run), ibkr (live orders, paper account), ibkr (live orders, real account)]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python, TWS/Gateway version, MT5 build, MT5 account type (netting/hedging)
+  - type: textarea
+    id: config
+    attributes:
+      label: Sanitized config
+      render: toml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (`log_level = "DEBUG"`)
+      render: text
