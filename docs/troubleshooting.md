@@ -70,6 +70,9 @@ Orders accepted by the bridge show up as `ack`, then an `event`. If the event is
 | "No security definition has been found" | Contract not resolvable: fix `exchange`/`currency`/`expiry` |
 | "Order rejected - reason: ... permissions" | Account lacks permission for that product/market |
 | "Order size is smaller than the minimum" | Forex or odd-lot minimum: raise `min_units`/`unit_step` |
+| Error 201 "FX trade would expose account to currency leverage" | The trade would take a currency cash balance negative (e.g. a EUR-base account with only EUR buying EUR.USD, or closing a short that needs slightly more USD than it earned). Hold cash in the needed currency, or enable currency leverage in IBKR account settings if your account allows it. A partly smaller close can succeed. |
+| Event `Inactive` then `Rejected` | Normal: IBKR sends `Inactive` first; the `Rejected` event right after carries the reason. |
+| Event `Warning` | An IBKR order warning (e.g. queued until the market opens, odd lot). The order is still live. |
 | "The exchange is closed" / order stays `PreSubmitted` | Market closed; `tif=DAY` orders queue or expire per IBKR rules |
 | "Order held while securities are located" | Short-sale locate; see IBKR |
 | Needs confirmation in TWS | Order precautions dialog. Review *Bypass order precautions for API orders* |

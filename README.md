@@ -114,7 +114,7 @@ Honest accounting of what is verified, as of v0.1.0:
 |---|---|
 | Protocol, config, symbols, risk, idempotency, engine, TCP server, CLI | ✅ Covered by automated tests (92), `mypy --strict` and `ruff` clean |
 | Simulated broker (`mode = "sim"`) | ✅ Exercised end to end, including the real CLI process |
-| IBKR broker (`mode = "ibkr"`, `ib_async`) | ⚠️ **Not yet exercised against a live TWS / IB Gateway.** Written against the `ib_async` API and type-checked, but unit tests use the simulator. Validate on a paper account using the [checklist](docs/testing.md) before trusting it. |
+| IBKR broker (`mode = "ibkr"`, `ib_async`) | ✅/⚠️ **Partly field-tested** against IB Gateway 10.50 on a paper account (2026-12-09): connect, status, positions, dry-run, real forex orders and fills, rejection reasons, risk limits, kill switch, duplicate protection across restarts. **Not yet tested:** stocks filling (US market was closed), limit-order cancel, bracket orders, futures, and disconnect/reconnect. See [docs/testing.md](docs/testing.md#field-test-results). |
 | MT5 Expert Advisor (`mql5/IBKRBridge.mq5`) | ⚠️ **Not yet compiled or run inside MetaTrader.** Compile it in MetaEditor and test on a demo account. |
 | Windows / macOS | ⚠️ Python parts are portable; only developed and tested on Linux so far |
 

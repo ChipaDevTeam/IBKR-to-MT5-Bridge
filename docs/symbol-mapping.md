@@ -76,6 +76,8 @@ min_units = 25000               # match IBKR's minimum for this pair
 unit_step = 1000
 ```
 
+Forex also depends on your account's cash currencies: IBKR may refuse (Error 201, *currency leverage*) a trade or close that would leave a currency balance negative. See [Troubleshooting](troubleshooting.md#4-ibkr-rejects-or-doesnt-fill).
+
 IBKR enforces forex minimum order sizes; if `min_units` is too low the order reaches IBKR and is
 rejected there (`Rejected` event). Prefer to catch it in the mapping.
 

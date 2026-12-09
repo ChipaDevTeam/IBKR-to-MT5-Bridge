@@ -57,7 +57,9 @@ class Engine:
             self._held[base_id].append(msg)
         elif emit is not None:
             emit(msg)
-        if event.get("status") in {"Filled", "Cancelled", "ApiCancelled", "Rejected", "Inactive"}:
+        # "Inactive" is deliberately NOT terminal: IBKR sends it first and the reason arrives
+        # as a separate error afterwards (reported as "Rejected").
+        if event.get("status") in {"Filled", "Cancelled", "ApiCancelled", "Rejected"}:
             self._pending.pop(base_id, None)
 
     # -- message dispatch -------------------------------------------------------------------
@@ -133,8 +135,9 @@ class Engine:
             )
 
         # Register the emitter first: simulated/fast brokers can fill before submit() returns.
-        if len(self._pending) < _MAX_PENDING:
-            self._pending[req.id] = emit
+        if len(self._pending) >= _MAX_PENDING:  # bound memory: drop the oldest listener
+            self._pending.pop(next(iter(self._pending)))
+        self._pending[req.id] = emit
         self._held[req.id] = []
         try:
             response = await self._execute(req)

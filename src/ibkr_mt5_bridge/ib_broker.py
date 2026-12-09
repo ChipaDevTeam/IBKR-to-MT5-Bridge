@@ -196,6 +196,15 @@ class IBBroker:
 
         def on_status(t: Any = trade) -> None:
             s = t.orderStatus
+            if s.status == "ValidationError":
+                # ib_async uses this status for IB warning 399 (e.g. "order will not be placed
+                # until the market opens"). It is informational, not a failure.
+                note = t.log[-1].message if t.log else ""
+                self._handler(
+                    ref,
+                    {"status": "Warning", "message": note, "broker_order_id": str(t.order.orderId)},
+                )
+                return
             self._handler(
                 ref,
                 {

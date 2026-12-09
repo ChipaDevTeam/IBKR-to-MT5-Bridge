@@ -61,19 +61,21 @@ async def run_bridge(cfg: BridgeConfig) -> None:
     engine = Engine(cfg, broker, store)
     server = BridgeServer(cfg.server, engine)
 
+    # Listen first: connecting to IBKR can take 10+ seconds, and the EA should get a clear
+    # NOT_CONNECTED reject meanwhile rather than "connection refused".
+    await server.start()
     if cfg.mode == "ibkr":
         log.warning("MODE=ibkr dry_run=%s ib=%s:%s", cfg.dry_run, cfg.ib.host, cfg.ib.port)
         try:
             await broker.connect()
         except Exception as exc:
-            # Keep serving: the broker's reconnect loop (or a restart) will recover, and
-            # orders are rejected with NOT_CONNECTED until then.
+            # Keep serving: orders are rejected with NOT_CONNECTED until a restart or the
+            # broker's own reconnect loop recovers the link.
             log.error("initial IBKR connection failed: %s", exc)
     else:
         log.warning("MODE=sim: orders are NOT sent to IBKR")
         await broker.connect()
 
-    await server.start()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):

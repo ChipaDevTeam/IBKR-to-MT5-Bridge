@@ -7,6 +7,16 @@ wire-protocol breaks bump `PROTOCOL_VERSION`).
 
 ## [Unreleased]
 
+### Fixed
+- IBKR `Inactive` is no longer treated as a final status, so the rejection reason that follows
+  it reaches the client.
+- IB warning 399 is reported as a `Warning` event instead of `ValidationError`.
+- The server now starts listening before the IBKR connection completes.
+- Event listeners are bounded (oldest dropped) instead of silently stopping at 10,000.
+
+### Verified
+- First field test against IB Gateway 10.50 on a paper account; see `docs/testing.md`.
+
 ## [0.1.0]: initial alpha
 
 ### Added

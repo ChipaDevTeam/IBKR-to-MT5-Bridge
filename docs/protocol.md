@@ -100,7 +100,7 @@ instead of a single symbol.
  "avg_price":1.0831,"broker_order_id":"42"}
 ```
 `status` is IBKR's order status (`Submitted`, `PreSubmitted`, `PartiallyFilled`, `Filled`,
-`Cancelled`, `Inactive`, `Rejected` for errors, ...), or `DryRun` in dry-run mode. For
+`Cancelled`, `Inactive`, `Rejected` for errors, ...), or `DryRun` in dry-run mode. `Warning` carries an IBKR order warning in `message` (e.g. the order is queued until the market opens); the order is still live. For
 `CLOSE_ALL`, ids are suffixed `<id>:0`, `<id>:1`, ... one per closing order.
 
 ### `reject`: request refused

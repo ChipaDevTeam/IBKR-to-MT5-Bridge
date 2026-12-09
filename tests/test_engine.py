@@ -202,3 +202,15 @@ async def test_kill_switch_blocks_closes_option_also_blocks_plain_exits(engine_f
     await eng.handle(order("open", qty=10), Sink())
     await eng.handle({"type": "kill", "on": True}, Sink())
     assert (await eng.handle(order("exit", action="SELL", qty=10), Sink()))["code"] == "KILL_SWITCH"
+
+
+async def test_rejection_reason_after_inactive_still_reaches_client(engine_factory, cfg):
+    """IBKR sends Inactive first and the reason later; the reason must not be dropped."""
+    eng, sink = engine_factory(cfg), Sink()
+    await eng.handle(order("slow", order_type="LIMIT", limit_price=50), sink)
+    eng._on_broker_event("slow", {"status": "Inactive"})
+    eng._on_broker_event("slow", {"status": "Rejected", "message": "IB 201: no thanks"})
+    assert [m.get("status") for m in sink.msgs[1:]] == ["Submitted", "Inactive", "Rejected"]
+    assert "no thanks" in sink.msgs[-1]["message"]
+    eng._on_broker_event("slow", {"status": "Submitted"})  # after a terminal status: dropped
+    assert len(sink.msgs) == 4

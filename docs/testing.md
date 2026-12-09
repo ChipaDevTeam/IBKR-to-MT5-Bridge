@@ -99,3 +99,33 @@ fix before continuing. Use tiny sizes. Record results; they're valuable bug repo
 If you complete (part of) this checklist, please open an issue or PR noting your TWS/Gateway
 version, MT5 build, OS, account type, and which boxes passed/failed. It directly improves the
 status table in the README.
+
+## Field test results
+
+### 2026-12-09: IB Gateway 10.50, paper account, Linux, bridge 0.1.0 (+ fixes below)
+
+Driven with the `ibkr-mt5-bridge send` CLI. The MT5 EA was **not** part of this run.
+
+| Checklist item | Result |
+|---|---|
+| A: connect, `status`, `positions`, dry-run order, nothing reaches IBKR | ✅ pass |
+| A: IBKR down then back up, auto-reconnect | ⏳ not run (needs a Gateway restart/login) |
+| B: real order accepted by IBKR with the request id as `orderRef` | ✅ pass (AAPL; market closed, queued with warning 399, then cancelled) |
+| B: market order fill, `positions`, duplicate id, duplicate after restart | ✅ pass (EURUSD SELL 0.25 lot filled at 1.08708) |
+| B: partial close | ✅ pass (BUY 0.24 lot) |
+| B: stock fill, limit order cancel | ⏳ not run (US market closed; the bridge has no cancel message) |
+| C: forex lot to units | ✅ pass (0.25 lot = 25,000 EUR; IBKR odd-lot warning for 1,000 shown) |
+| D: `max_order_units`, `max_position_units`, `allowed_symbols` | ✅ pass |
+| D: kill switch blocks growth, lets reducing orders through the bridge | ✅ pass |
+| E, F: MT5 end to end, soak | ⏳ not run |
+
+Bugs found by this run and fixed: IBKR's `Inactive` status was treated as final, so the
+rejection reason that follows it never reached the client; IB warning 399 was reported as a
+`ValidationError` event instead of a `Warning`; the server only started listening after the IBKR
+connection finished.
+
+Account-side findings (not bridge bugs): a EUR-base paper account holding only EUR cannot **buy**
+EUR.USD or fully close a short in it. IBKR refuses with *Error 201, FX trade would expose account
+to currency leverage*, because the round trip costs slightly more USD than the sale produced. A
+slightly smaller buy goes through, so a small residual stays open. See
+[Troubleshooting](troubleshooting.md#4-ibkr-rejects-or-doesnt-fill).
